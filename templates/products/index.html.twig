@@ -1,0 +1,77 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Товары — Склад{% endblock %}
+
+{% block body %}
+    <div class="page-header">
+        <div>
+            <h1>Товары на складах</h1>
+            <p class="page-subtitle">Все товары с ценой, весом и информацией о том, на каком складе они хранятся.</p>
+        </div>
+        <div class="page-actions">
+            <a class="btn btn-primary" href="{{ path('app_product_new') }}">
+                <span class="btn-icon" aria-hidden="true">＋</span> Добавить товар
+            </a>
+        </div>
+    </div>
+
+    <div class="stats-row">
+        <div class="stat-chip">
+            <span class="stat-label">Всего товаров</span>
+            <strong class="stat-value">{{ products|length }}</strong>
+        </div>
+        <div class="stat-chip">
+            <span class="stat-label">Складов</span>
+            <strong class="stat-value">{{ warehousesCount }}</strong>
+        </div>
+        <div class="stat-chip">
+            <span class="stat-label">Общий вес</span>
+            <strong class="stat-value">
+                {% set totalWeight = 0 %}
+                {% for product in products %}{% set totalWeight = totalWeight + product.weight %}{% endfor %}
+                {{ totalWeight|number_format(3, ',', ' ') }} кг
+            </strong>
+        </div>
+    </div>
+
+    {% if products %}
+        <div class="table-wrap">
+            <table class="data-table products-table">
+                <thead>
+                <tr>
+                    <th>Товар</th>
+                    <th>Описание</th>
+                    <th class="num">Цена</th>
+                    <th class="num">Вес</th>
+                    <th>Склад</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for product in products %}
+                    <tr>
+                        <td>
+                            <strong class="product-name">{{ product.name }}</strong>
+                        </td>
+                        <td class="muted product-description">{{ product.description }}</td>
+                        <td class="num price-value">{{ product.price|number_format(2, ',', ' ') }} ₽</td>
+                        <td class="num weight-value">{{ product.weight|number_format(3, ',', ' ') }} кг</td>
+                        <td>
+                            <span class="badge badge-warehouse" title="{{ product.warehouse.address }}">
+                                📦 {{ product.warehouse.name }}
+                            </span>
+                            <div class="warehouse-address">{{ product.warehouse.address }}</div>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon" aria-hidden="true">📦</div>
+            <h2>Товаров пока нет</h2>
+            <p>Добавьте первый товар на склад или заполните базу демо-данными командой <code>php bin/console app:seed</code>.</p>
+            <a class="btn btn-primary" href="{{ path('app_product_new') }}">Добавить товар</a>
+        </div>
+    {% endif %}
+{% endblock %}
